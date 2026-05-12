@@ -20,6 +20,9 @@ public class ChessBoardPanel extends JPanel {
     private static final int CELL_SIZE = 60;
     private static final int BOARD_SIZE = Board.SIZE;
     private static final String PIECES_PATH = "src/ui/assets/checkers/";
+    private static final Color WHITE_CELL_COLOR = new Color(200, 210, 220);
+    private static final Color BLACK_CELL_COLOR = new Color(130, 135, 140);
+    private static final Color POSSIBLE_MOVE_COLOR = new Color(0, 0, 0, 100);
 
     private final GameScreen gameScreen;
     private final Map<String, Image> pieceImages;
@@ -49,6 +52,10 @@ public class ChessBoardPanel extends JPanel {
         }
     }
 
+    private boolean shouldFlipBoard() {
+        return gameScreen.getHumanPlayer() == Player.BLACK;
+    }
+
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
@@ -60,14 +67,16 @@ public class ChessBoardPanel extends JPanel {
     }
 
     private void drawBoard(Graphics2D g) {
-        for (int row = 0; row < BOARD_SIZE; row++) {
-            for (int col = 0; col < BOARD_SIZE; col++) {
-                if ((row + col) % 2 == 0) {
-                    g.setColor(new Color(238, 203, 173));
+        for (int displayRow = 0; displayRow < BOARD_SIZE; displayRow++) {
+            for (int displayCol = 0; displayCol < BOARD_SIZE; displayCol++) {
+                int actualRow = toActualRow(displayRow);
+                int actualCol = toActualCol(displayCol);
+                if ((actualRow + actualCol) % 2 == 0) {
+                    g.setColor(WHITE_CELL_COLOR);
                 } else {
-                    g.setColor(new Color(139, 69, 19));
+                    g.setColor(BLACK_CELL_COLOR);
                 }
-                g.fillRect(col * CELL_SIZE, row * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+                g.fillRect(displayCol * CELL_SIZE, displayRow * CELL_SIZE, CELL_SIZE, CELL_SIZE);
             }
         }
     }
@@ -77,10 +86,12 @@ public class ChessBoardPanel extends JPanel {
         List<Move> possibleMoves = controller.getPossibleMoves();
 
         if (possibleMoves != null) {
-            g.setColor(new Color(0, 255, 0, 100));
+            g.setColor(POSSIBLE_MOVE_COLOR);
             for (Move move : possibleMoves) {
-                int x = move.toCol() * CELL_SIZE;
-                int y = move.toRow() * CELL_SIZE;
+                int displayRow = toDisplayRow(move.toRow());
+                int displayCol = toDisplayCol(move.toCol());
+                int x = displayCol * CELL_SIZE;
+                int y = displayRow * CELL_SIZE;
                 g.fillOval(x + 20, y + 20, 20, 20);
             }
         }
@@ -94,25 +105,45 @@ public class ChessBoardPanel extends JPanel {
         if (selectedRow != null && selectedCol != null) {
             g.setColor(Color.YELLOW);
             g.setStroke(new BasicStroke(3));
-            g.drawRect(selectedCol * CELL_SIZE, selectedRow * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+            int displayRow = toDisplayRow(selectedRow);
+            int displayCol = toDisplayCol(selectedCol);
+            g.drawRect(displayCol * CELL_SIZE, displayRow * CELL_SIZE, CELL_SIZE, CELL_SIZE);
         }
     }
 
     private void drawPieces(Graphics2D g) {
         Board board = gameScreen.getBoard();
-        for (int row = 0; row < BOARD_SIZE; row++) {
-            for (int col = 0; col < BOARD_SIZE; col++) {
-                Piece piece = board.get(row, col);
+        for (int actualRow = 0; actualRow < BOARD_SIZE; actualRow++) {
+            for (int actualCol = 0; actualCol < BOARD_SIZE; actualCol++) {
+                Piece piece = board.get(actualRow, actualCol);
                 if (piece != Piece.EMPTY) {
                     Image img = pieceImages.get(piece.name());
                     if (img != null) {
-                        int x = col * CELL_SIZE + 5;
-                        int y = row * CELL_SIZE + 5;
+                        int displayRow = toDisplayRow(actualRow);
+                        int displayCol = toDisplayCol(actualCol);
+                        int x = displayCol * CELL_SIZE + 5;
+                        int y = displayRow * CELL_SIZE + 5;
                         g.drawImage(img, x, y, this);
                     }
                 }
             }
         }
+    }
+
+    private int toDisplayRow(int actualRow) {
+        return shouldFlipBoard() ? BOARD_SIZE - 1 - actualRow : actualRow;
+    }
+
+    private int toDisplayCol(int actualCol) {
+        return shouldFlipBoard() ? BOARD_SIZE - 1 - actualCol : actualCol;
+    }
+
+    private int toActualRow(int displayRow) {
+        return shouldFlipBoard() ? BOARD_SIZE - 1 - displayRow : displayRow;
+    }
+
+    private int toActualCol(int displayCol) {
+        return shouldFlipBoard() ? BOARD_SIZE - 1 - displayCol : displayCol;
     }
 
     public void clearSelection() {
@@ -124,10 +155,14 @@ public class ChessBoardPanel extends JPanel {
 
         @Override
         public void mouseClicked(MouseEvent e) {
-            int row = e.getY() / CELL_SIZE;
-            int col = e.getX() / CELL_SIZE;
-            if (Board.isValidPosition(row, col)) {
-                gameScreen.handleCellClick(row, col);
+            int displayRow = e.getY() / CELL_SIZE;
+            int displayCol = e.getX() / CELL_SIZE;
+
+            int actualRow = toActualRow(displayRow);
+            int actualCol = toActualCol(displayCol);
+
+            if (Board.isValidPosition(actualRow, actualCol)) {
+                gameScreen.handleCellClick(actualRow, actualCol);
             }
         }
     }

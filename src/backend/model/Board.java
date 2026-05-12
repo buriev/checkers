@@ -57,13 +57,27 @@ public class Board {
         grid[move.fromRow()][move.fromCol()] = Piece.EMPTY;
 
         if (move.isJump()) {
-            int midRow = (move.fromRow() + move.toRow()) / 2;
-            int midCol = (move.fromCol() + move.toCol()) / 2;
-            grid[midRow][midCol] = Piece.EMPTY;
+            removeCapturedPieces(move);
         }
 
         if (shouldPromote(move.toRow(), piece)) {
             grid[move.toRow()][move.toCol()] = piece.promote();
+        }
+    }
+
+    private void removeCapturedPieces(Move move) {
+        int rowStep = Integer.signum(move.toRow() - move.fromRow());
+        int colStep = Integer.signum(move.toCol() - move.fromCol());
+
+        int captureRow = move.fromRow() + rowStep;
+        int captureCol = move.fromCol() + colStep;
+
+        while (captureRow != move.toRow() || captureCol != move.toCol()) {
+            if (grid[captureRow][captureCol] != Piece.EMPTY) {
+                grid[captureRow][captureCol] = Piece.EMPTY;
+            }
+            captureRow += rowStep;
+            captureCol += colStep;
         }
     }
 

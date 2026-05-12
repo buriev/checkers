@@ -25,36 +25,57 @@ public class GameUIController {
             return;
         }
 
+        if (gameEngine.isCaptureInProgress()) {
+            if (possibleMoves != null) {
+                for (Move move : possibleMoves) {
+                    if (move.toRow() == row && move.toCol() == col) {
+                        gameScreen.makeMove(move);
+                        afterMove();
+                        return;
+                    }
+                }
+            }
+            return;
+        }
+
         Piece piece = gameEngine.getBoard().get(row, col);
 
         if (selectedRow == null) {
-            selectPiece(row, col, piece);
-        } else {
-            tryMakeMove(row, col);
-        }
-    }
-
-    private void selectPiece(int row, int col, Piece piece) {
-        if (piece != Piece.EMPTY && piece.belongsTo(gameEngine.getCurrentPlayer())) {
-            selectedRow = row;
-            selectedCol = col;
-            possibleMoves = gameEngine.getLegalMoves(row, col);
-            gameScreen.updateUI();
-        }
-    }
-
-    private void tryMakeMove(int row, int col) {
-        if (possibleMoves != null) {
-            for (Move move : possibleMoves) {
-                if (move.toRow() == row && move.toCol() == col) {
-                    gameScreen.makeMove(move);
-                    clearSelection();
+            if (piece != Piece.EMPTY && piece.belongsTo(gameEngine.getCurrentPlayer())) {
+                List<Move> moves = gameEngine.getLegalMoves(row, col);
+                if (!moves.isEmpty()) {
+                    selectedRow = row;
+                    selectedCol = col;
+                    possibleMoves = moves;
                     gameScreen.updateUI();
-                    return;
                 }
             }
+        } else {
+            if (row == selectedRow && col == selectedCol) {
+                clearSelection();
+                gameScreen.updateUI();
+            } else if (possibleMoves != null) {
+                for (Move move : possibleMoves) {
+                    if (move.toRow() == row && move.toCol() == col) {
+                        gameScreen.makeMove(move);
+                        afterMove();
+                        return;
+                    }
+                }
+                clearSelection();
+                gameScreen.updateUI();
+            }
         }
-        clearSelection();
+    }
+
+    private void afterMove() {
+        if (gameEngine.isCaptureInProgress()) {
+            selectedRow = gameEngine.getCaptureRow();
+            selectedCol = gameEngine.getCaptureCol();
+            possibleMoves = gameEngine.getLegalMoves(selectedRow, selectedCol);
+        } else {
+            clearSelection();
+        }
         gameScreen.updateUI();
     }
 

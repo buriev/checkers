@@ -33,8 +33,11 @@ public class GameScreen extends JPanel {
         currentPlayerLabel = new JLabel();
         JPanel topPanel = createTopPanel();
         add(topPanel, BorderLayout.NORTH);
-        add(boardPanel, BorderLayout.CENTER);
-        add(scorePanel, BorderLayout.EAST);
+
+        JPanel centerPanel = new JPanel(new GridBagLayout());
+        centerPanel.setOpaque(false);
+        centerPanel.add(boardPanel);
+        add(centerPanel, BorderLayout.CENTER);
 
         JPanel bottomPanel = createBottomPanel();
         add(bottomPanel, BorderLayout.SOUTH);
@@ -52,18 +55,25 @@ public class GameScreen extends JPanel {
     }
 
     private JPanel createBottomPanel() {
-        JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 5));
+        JPanel panel = new JPanel(new BorderLayout(20, 5));
         panel.setOpaque(false);
+
+        panel.add(scorePanel, BorderLayout.WEST);
+
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 5));
+        buttonPanel.setOpaque(false);
 
         JButton newGameButton = new JButton("Новая игра");
         newGameButton.setFont(new Font("Arial", Font.PLAIN, 14));
         newGameButton.addActionListener(e -> resetGame());
-        panel.add(newGameButton);
+        buttonPanel.add(newGameButton);
 
         JButton homeButton = new JButton("Главное меню");
         homeButton.setFont(new Font("Arial", Font.PLAIN, 14));
         homeButton.addActionListener(e -> goToHome());
-        panel.add(homeButton);
+        buttonPanel.add(homeButton);
+
+        panel.add(buttonPanel, BorderLayout.CENTER);
 
         return panel;
     }
@@ -86,18 +96,15 @@ public class GameScreen extends JPanel {
         GameState state = gameEngine.getState();
         if (state == GameState.IN_PROGRESS) {
             Player current = gameEngine.getCurrentPlayer();
-            currentPlayerLabel.setText("Ход: " + (current == Player.BLACK ? "Чёрные" : "Белые"));
+            Player human = gameEngine.getHumanPlayer();
+            String playerColor = human == Player.BLACK ? "Чёрные" : "Белые";
+            String turn = current == human ? "Ваш ход" : "Ход компьютера";
+            currentPlayerLabel.setText("Вы играете за " + playerColor + ". " + turn);
         } else {
-            String result = switch (state) {
-                case BLACK_WON ->
-                    "Победили чёрные!";
-                case WHITE_WON ->
-                    "Победили белые!";
-                case DRAW ->
-                    "Ничья!";
-                default ->
-                    "";
-            };
+            Player human = gameEngine.getHumanPlayer();
+            boolean humanWon = (state == GameState.BLACK_WON && human == Player.BLACK)
+                    || (state == GameState.WHITE_WON && human == Player.WHITE);
+            String result = humanWon ? "Вы победили!" : "Компьютер победил!";
             currentPlayerLabel.setText(result);
         }
     }
@@ -119,6 +126,10 @@ public class GameScreen extends JPanel {
 
     public Board getBoard() {
         return gameEngine.getBoard();
+    }
+
+    public Player getHumanPlayer() {
+        return gameEngine.getHumanPlayer();
     }
 
     public List<Move> getLegalMoves(int row, int col) {

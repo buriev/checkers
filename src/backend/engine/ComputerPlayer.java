@@ -1,7 +1,6 @@
 package backend.engine;
 
 import backend.model.*;
-
 import java.util.List;
 import java.util.Random;
 
@@ -20,10 +19,6 @@ public class ComputerPlayer {
         if (legalMoves.isEmpty()) {
             return null;
         }
-
-        List<Move> jumps = legalMoves.stream().filter(Move::isJump).toList();
-        List<Move> candidateMoves = jumps.isEmpty() ? legalMoves : jumps;
-
-        return candidateMoves.get(random.nextInt(candidateMoves.size()));
+        return legalMoves.get(random.nextInt(legalMoves.size()));
     }
 }
