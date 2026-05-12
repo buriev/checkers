@@ -1,10 +1,10 @@
 package backend.engine;
 
-import backend.model.*;
 import backend.GameState;
-
+import backend.model.*;
 import java.util.List;
 import java.util.Random;
+import ui.screens.GameScreen;
 
 public class GameEngine {
 
@@ -37,7 +37,7 @@ public class GameEngine {
         state = GameState.IN_PROGRESS;
         captureInProgress = false;
         if (currentPlayer != humanPlayer) {
-            makeComputerMove();
+            makeComputerMoveWithDelay();
         }
     }
 
@@ -66,9 +66,41 @@ public class GameEngine {
         }
         performMove(move);
         if (!captureInProgress && state == GameState.IN_PROGRESS && currentPlayer != humanPlayer) {
-            makeComputerMove();
+            new Thread(() -> {
+                sleep(random.nextInt(1501) + 500);
+                javax.swing.SwingUtilities.invokeLater(() -> {
+                    makeComputerMoveWithDelay();
+                    if (gameScreen != null) {
+                        gameScreen.updateUI();
+                    }
+                });
+            }).start();
         }
         return true;
+    }
+
+    private GameScreen gameScreen;
+
+    public void setGameScreen(GameScreen gameScreen) {
+        this.gameScreen = gameScreen;
+    }
+
+    private void makeComputerMoveWithDelay() {
+        if (state != GameState.IN_PROGRESS || currentPlayer == humanPlayer) {
+            return;
+        }
+        sleep(random.nextInt(201) + 100);
+        makeComputerMove();
+        if (gameScreen != null) {
+            javax.swing.SwingUtilities.invokeLater(() -> gameScreen.updateUI());
+        }
+    }
+
+    private void sleep(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException ignored) {
+        }
     }
 
     private void performMove(Move move) {
@@ -118,6 +150,9 @@ public class GameEngine {
                 }
             }
             performMove(computerMove);
+            if (captureInProgress) {
+                sleep(random.nextInt(101) + 100);
+            }
         }
     }
 
@@ -138,8 +173,8 @@ public class GameEngine {
 
     private void updateScore() {
         if (state == GameState.BLACK_WON) {
-            blackScore++; 
-        }else if (state == GameState.WHITE_WON) {
+            blackScore++;
+        } else if (state == GameState.WHITE_WON) {
             whiteScore++;
         }
     }

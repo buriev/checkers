@@ -22,6 +22,7 @@ public class ChessBoardPanel extends JPanel {
     private static final String PIECES_PATH = "src/ui/assets/checkers/";
     private static final Color WHITE_CELL_COLOR = new Color(200, 210, 220);
     private static final Color BLACK_CELL_COLOR = new Color(130, 135, 140);
+    private static final Color SELECTION_COLOR = new Color(73, 184, 68);
     private static final Color POSSIBLE_MOVE_COLOR = new Color(0, 0, 0, 100);
 
     private final GameScreen gameScreen;
@@ -103,7 +104,7 @@ public class ChessBoardPanel extends JPanel {
         Integer selectedCol = controller.getSelectedCol();
 
         if (selectedRow != null && selectedCol != null) {
-            g.setColor(Color.YELLOW);
+            g.setColor(SELECTION_COLOR);
             g.setStroke(new BasicStroke(3));
             int displayRow = toDisplayRow(selectedRow);
             int displayCol = toDisplayCol(selectedCol);
