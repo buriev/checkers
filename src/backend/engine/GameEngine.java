@@ -166,7 +166,7 @@ public class GameEngine {
             state = (currentPlayer == Player.BLACK) ? GameState.WHITE_WON : GameState.BLACK_WON;
             updateScore();
         } else if (opponentMoves.isEmpty()) {
-            state = (currentPlayer == Player.BLACK) ? GameState.WHITE_WON : GameState.BLACK_WON;
+            state = (currentPlayer == Player.BLACK) ? GameState.BLACK_WON : GameState.WHITE_WON;
             updateScore();
         }
     }

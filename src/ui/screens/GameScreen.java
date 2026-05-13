@@ -150,7 +150,7 @@ public class GameScreen extends JPanel {
             Player human = gameEngine.getHumanPlayer();
             boolean humanWon = (state == GameState.BLACK_WON && human == Player.BLACK)
                     || (state == GameState.WHITE_WON && human == Player.WHITE);
-            String result = !humanWon ? "Вы победили!" : "Компьютер победил!";
+            String result = humanWon ? "Вы победили!" : "Компьютер победил!";
             currentPlayerLabel.setText(result);
         }
     }
