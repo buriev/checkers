@@ -43,11 +43,15 @@ public class Move {
         if (!(o instanceof Move m)) {
             return false;
         }
-        return fromRow == m.fromRow && fromCol == m.fromCol && toRow == m.toRow && toCol == m.toCol;
+        return fromRow == m.fromRow
+                && fromCol == m.fromCol
+                && toRow == m.toRow
+                && toCol == m.toCol
+                && capture == m.capture;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(fromRow, fromCol, toRow, toCol);
+        return Objects.hash(fromRow, fromCol, toRow, toCol, capture);
     }
 }
