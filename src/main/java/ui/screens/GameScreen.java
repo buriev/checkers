@@ -21,7 +21,7 @@ public class GameScreen extends JPanel {
     private final JLabel currentPlayerLabel;
     private boolean initialized = false;
     private Image backgroundImage;
-    private static final String BACKGROUND_PATH = "src/ui/assets/images/game_screen_background.jpeg";
+    private static final String BACKGROUND_PATH = "src/main/resources/assets/images/game_screen_background.jpeg";
 
     public GameScreen(JFrame frame) {
         this.parentFrame = frame;

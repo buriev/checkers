@@ -19,7 +19,7 @@ public class ChessBoardPanel extends JPanel {
 
     private static final int CELL_SIZE = 60;
     private static final int BOARD_SIZE = Board.SIZE;
-    private static final String PIECES_PATH = "src/ui/assets/checkers/";
+    private static final String PIECES_PATH = "src/main/resources/assets/checkers/";
     private static final Color WHITE_CELL_COLOR = new Color(200, 210, 220);
     private static final Color BLACK_CELL_COLOR = new Color(130, 135, 140);
     private static final Color SELECTION_COLOR = new Color(73, 184, 68);

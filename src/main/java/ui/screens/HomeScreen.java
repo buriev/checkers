@@ -8,7 +8,7 @@ public class HomeScreen extends JPanel {
 
     private final JFrame parentFrame;
     private static final String BACKGROUND_PATH
-            = "src/ui/assets/images/home_screen_background.jpeg";
+            = "src/main/resources/assets/images/home_screen_background.jpeg";
     private Image backgroundImage;
 
     public HomeScreen(JFrame frame) {
